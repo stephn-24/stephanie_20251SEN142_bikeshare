@@ -1,0 +1,55 @@
+digraph BikeSharingERD {
+    graph [rankdir=LR, splines=ortho, nodesep=0.7, ranksep=1.0,
+           label="Bike-Sharing Demand Analysis - Logical ERD",
+           labelloc=t, fontsize=20];
+    node [shape=plain, fontname="Arial"];
+    edge [fontname="Arial", fontsize=10, dir=both,
+          arrowtail=tee, arrowhead=ocrow];
+
+    SEASON [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+        <TR><TD BGCOLOR="lightblue"><B>SEASON</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> season_id</TD></TR>
+        <TR><TD ALIGN="LEFT">season_name</TD></TR>
+      </TABLE>>];
+
+    DATE_DIM [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+        <TR><TD BGCOLOR="lightblue"><B>DATE_DIM</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> dteday</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> season_id</TD></TR>
+        <TR><TD ALIGN="LEFT">yr, mnth, weekday</TD></TR>
+        <TR><TD ALIGN="LEFT">holiday, workingday</TD></TR>
+      </TABLE>>];
+
+
+    HOUR_DIM [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+        <TR><TD BGCOLOR="lightblue"><B>HOUR_DIM</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> hr</TD></TR>
+      </TABLE>>];
+
+    WEATHER_SITUATION [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+        <TR><TD BGCOLOR="lightblue"><B>WEATHER_SITUATION</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> weather_id</TD></TR>
+        <TR><TD ALIGN="LEFT">description</TD></TR>
+      </TABLE>>];
+
+        HOURLY_RENTAL [label=<
+      <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+        <TR><TD BGCOLOR="lightgreen"><B>HOURLY_RENTAL</B></TD></TR>
+        <TR><TD ALIGN="LEFT"><B>PK</B> instant</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> dteday</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> hr</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>FK</B> weather_id</TD></TR>
+        <TR><TD ALIGN="LEFT"><B>UQ</B> (dteday, hr)</TD></TR>
+        <TR><TD ALIGN="LEFT">temp, atemp, hum, windspeed</TD></TR>
+        <TR><TD ALIGN="LEFT">casual, registered</TD></TR>
+      </TABLE>>];
+
+    SEASON -> DATE_DIM;
+    DATE_DIM -> HOURLY_RENTAL;
+    HOUR_DIM -> HOURLY_RENTAL;
+    WEATHER_SITUATION -> HOURLY_RENTAL;
+}
