@@ -5,14 +5,26 @@ Student: Uwakowe Stephanie
 Student ID: 20251SEN142
 Group: I
 Script: 08_constraint_tests.sql
-Purpose: Test PK, FK, UNIQUE, CHECK and NOT NULL constraints.
-Database: Oracle AI Database 26ai Free
 
-IMPORTANT:
-- These are controlled negative tests.
-- Expected Oracle errors are captured and displayed.
-- Test changes are rolled back.
-- Existing project data must remain unchanged.
+Purpose:
+Demonstrate that Oracle rejects invalid INSERT and UPDATE
+operations for the following constraints:
+
+1. PRIMARY KEY - prevents duplicate primary keys.
+2. FOREIGN KEY - prevents references to nonexistent parent records.
+3. UNIQUE - prevents duplicate values in unique columns.
+4. CHECK - enforces specified data validation conditions.
+5. NOT NULL - prevents NULL values in mandatory columns.
+
+All five constraint types are tested using INSERT and UPDATE.
+
+Safety:
+- Each test uses a SAVEPOINT.
+- Unexpectedly successful operations are rolled back.
+- Expected Oracle constraint errors are captured.
+- No COMMIT is performed.
+- Existing project records remain unchanged.
+- Final row counts verify data integrity.
 */
 
 SET SERVEROUTPUT ON;
@@ -20,16 +32,16 @@ SET SERVEROUTPUT ON;
 /* =========================================================
    TEST 1: PRIMARY KEY CONSTRAINT
    Expected error: ORA-00001
-   Constraint: PK_SEASON / PK_HOURLY_RENTAL
+   Constraint: PK_SEASON and PK_HOURLY_RENTAL
    ========================================================= */
 
--- 1A. Attempt to insert a duplicate primary key.
+-- Test 1A: Duplicate primary key INSERT.
 
 SAVEPOINT sp_pk_insert;
 
 BEGIN
     INSERT INTO SEASON (SEASON_ID, SEASON_NAME)
-    VALUES (1, 'Test Season');
+    VALUES (1, 'TestSeason');
 
     DBMS_OUTPUT.PUT_LINE(
         'FAIL: Duplicate primary key INSERT was accepted.'
@@ -46,7 +58,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected primary key INSERT error: '
+                || SQLERRM
             );
         END IF;
 
@@ -54,17 +67,19 @@ EXCEPTION
 END;
 /
 
--- 1B. Attempt to update a primary key to an existing value.
+-- Test 1B: Duplicate primary key UPDATE.
 
 SAVEPOINT sp_pk_update;
 
 BEGIN
     UPDATE HOURLY_RENTAL
     SET INSTANT = (
-        SELECT MIN(INSTANT) FROM HOURLY_RENTAL
+        SELECT MIN(INSTANT)
+        FROM HOURLY_RENTAL
     )
     WHERE INSTANT = (
-        SELECT MAX(INSTANT) FROM HOURLY_RENTAL
+        SELECT MAX(INSTANT)
+        FROM HOURLY_RENTAL
     );
 
     DBMS_OUTPUT.PUT_LINE(
@@ -82,7 +97,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected primary key UPDATE error: '
+                || SQLERRM
             );
         END IF;
 
@@ -96,7 +112,7 @@ END;
    Constraint: FK_DATE_SEASON
    ========================================================= */
 
--- 2A. Attempt to insert a date with a nonexistent season.
+-- Test 2A: Insert a date with a nonexistent season ID.
 
 SAVEPOINT sp_fk_insert;
 
@@ -112,7 +128,7 @@ BEGIN
     )
     SELECT
         DATE '2013-01-01',
-        9999,
+        9,
         YR,
         MNTH,
         WEEKDAY,
@@ -136,7 +152,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected foreign key INSERT error: '
+                || SQLERRM
             );
         END IF;
 
@@ -144,15 +161,16 @@ EXCEPTION
 END;
 /
 
--- 2B. Attempt to update a date to a nonexistent season.
+-- Test 2B: Update an existing date to a nonexistent season ID.
 
 SAVEPOINT sp_fk_update;
 
 BEGIN
     UPDATE DATE_DIM
-    SET SEASON_ID = 9999
+    SET SEASON_ID = 9
     WHERE DTEDAY = (
-        SELECT MIN(DTEDAY) FROM DATE_DIM
+        SELECT MIN(DTEDAY)
+        FROM DATE_DIM
     );
 
     DBMS_OUTPUT.PUT_LINE(
@@ -170,7 +188,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected foreign key UPDATE error: '
+                || SQLERRM
             );
         END IF;
 
@@ -181,10 +200,14 @@ END;
 /* =========================================================
    TEST 3: UNIQUE CONSTRAINT
    Expected error: ORA-00001
-   Constraint: UQ_RENTAL_DATE_HOUR / UQ_SEASON_NAME
+   Constraints:
+   UQ_RENTAL_DATE_HOUR
+   UQ_SEASON_NAME
    ========================================================= */
 
--- 3A. Attempt to insert a duplicate date and hour.
+-- Test 3A: Insert a duplicate date/hour combination.
+-- INSTANT 99999 is a new five-digit value.
+-- The existing date/hour combination should violate UNIQUE.
 
 SAVEPOINT sp_uq_insert;
 
@@ -202,8 +225,7 @@ BEGIN
         REGISTERED
     )
     SELECT
-        (SELECT MAX(INSTANT) + 1000000
-         FROM HOURLY_RENTAL),
+        99999,
         DTEDAY,
         HR,
         WEATHER_ID,
@@ -231,7 +253,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected UNIQUE INSERT error: '
+                || SQLERRM
             );
         END IF;
 
@@ -239,7 +262,7 @@ EXCEPTION
 END;
 /
 
--- 3B. Attempt to update a season name to an existing name.
+-- Test 3B: Update a season name to an existing name.
 
 SAVEPOINT sp_uq_update;
 
@@ -267,7 +290,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected UNIQUE UPDATE error: '
+                || SQLERRM
             );
         END IF;
 
@@ -278,10 +302,12 @@ END;
 /* =========================================================
    TEST 4: CHECK CONSTRAINT
    Expected error: ORA-02290
-   Constraints: CK_HOUR_RANGE / CK_RENTAL_HUM
+   Constraints:
+   CK_HOUR_RANGE
+   CK_RENTAL_HUM
    ========================================================= */
 
--- 4A. Attempt to insert an invalid hour.
+-- Test 4A: Insert an invalid hour (valid range: 0-23).
 
 SAVEPOINT sp_ck_insert;
 
@@ -304,7 +330,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected CHECK INSERT error: '
+                || SQLERRM
             );
         END IF;
 
@@ -312,7 +339,7 @@ EXCEPTION
 END;
 /
 
--- 4B. Attempt to update humidity to an invalid value.
+-- Test 4B: Update humidity to an invalid negative value.
 
 SAVEPOINT sp_ck_update;
 
@@ -320,7 +347,8 @@ BEGIN
     UPDATE HOURLY_RENTAL
     SET HUM = -1
     WHERE INSTANT = (
-        SELECT MIN(INSTANT) FROM HOURLY_RENTAL
+        SELECT MIN(INSTANT)
+        FROM HOURLY_RENTAL
     );
 
     DBMS_OUTPUT.PUT_LINE(
@@ -338,7 +366,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected CHECK UPDATE error: '
+                || SQLERRM
             );
         END IF;
 
@@ -348,11 +377,14 @@ END;
 
 /* =========================================================
    TEST 5: NOT NULL CONSTRAINT
-   Expected errors: ORA-01400 / ORA-01407
+   Expected errors:
+   ORA-01400 for INSERT
+   ORA-01407 for UPDATE
+
    Constraint: CK_DATE_DTEDAY_NN
    ========================================================= */
 
--- 5A. Attempt to insert a NULL date.
+-- Test 5A: Insert a NULL date.
 
 SAVEPOINT sp_nn_insert;
 
@@ -391,7 +423,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected NOT NULL INSERT error: '
+                || SQLERRM
             );
         END IF;
 
@@ -399,7 +432,7 @@ EXCEPTION
 END;
 /
 
--- 5B. Attempt to update an existing date to NULL.
+-- Test 5B: Update an existing date to NULL.
 
 SAVEPOINT sp_nn_update;
 
@@ -407,7 +440,8 @@ BEGIN
     UPDATE DATE_DIM
     SET DTEDAY = NULL
     WHERE DTEDAY = (
-        SELECT MIN(DTEDAY) FROM DATE_DIM
+        SELECT MIN(DTEDAY)
+        FROM DATE_DIM
     );
 
     DBMS_OUTPUT.PUT_LINE(
@@ -425,7 +459,8 @@ EXCEPTION
             );
         ELSE
             DBMS_OUTPUT.PUT_LINE(
-                'FAIL: Unexpected error: ' || SQLERRM
+                'FAIL: Unexpected NOT NULL UPDATE error: '
+                || SQLERRM
             );
         END IF;
 
@@ -434,7 +469,13 @@ END;
 /
 
 /* =========================================================
-   STEP 6: VERIFY ORIGINAL ROW COUNTS
+   STEP 6: VERIFY PROJECT TABLE ROW COUNTS
+   Expected counts:
+   SEASON              4
+   DATE_DIM          731
+   HOUR_DIM           24
+   WEATHER_SITUATION   4
+   HOURLY_RENTAL   17379
    ========================================================= */
 
 SELECT 'SEASON' AS TABLE_NAME, COUNT(*) AS TOTAL_ROWS
@@ -463,5 +504,5 @@ FROM HOURLY_RENTAL
 ORDER BY TABLE_NAME;
 
 /* =========================================================
-   END OF CONSTRAINT TESTS
+   END OF SCRIPT
    ========================================================= */
