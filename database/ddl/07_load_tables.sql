@@ -3,7 +3,7 @@
 Project: Bike-Sharing Demand Analysis and Operational Decision Support System
 Student: Uwakowe Stephanie
 Student ID: 20251SEN142
-Group: [Insert group]
+Group: I
 Script: 07_load_tables.sql
 Purpose: Load validated staging data into normalized tables.
 */
@@ -61,17 +61,18 @@ FROM DUAL
 CONNECT BY LEVEL <= 24;
 
 -- 3. Load WEATHER_SITUATION
+-- 3. Load WEATHER_SITUATION
 INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
-VALUES (1, 'Clear, Few clouds, Partly cloudy');
+VALUES (1, 'Clear, Few clouds, Partly cloudy, Partly cloudy');
 
 INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
-VALUES (2, 'Mist and Cloudy, Mist and Broken clouds');
+VALUES (2, 'Mist + Cloudy, Mist + Broken clouds, Mist + Few clouds, Mist');
 
 INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
-VALUES (3, 'Light Snow, Light Rain and Thunderstorm');
+VALUES (3, 'Light Snow, Light Rain + Thunderstorm + Scattered clouds, Light Rain + Scattered clouds');
 
 INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
-VALUES (4, 'Heavy Rain and Ice Pallets');
+VALUES (4, 'Heavy Rain + Ice Pallets + Thunderstorm + Mist, Snow + Fog');
 
 -- 4. Load DATE_DIM
 INSERT INTO DATE_DIM (
