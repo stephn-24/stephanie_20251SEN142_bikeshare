@@ -30,10 +30,10 @@ The design separates descriptive reference information from hourly rental measur
 
 **Purpose:** Stores the four season categories used by the original dataset.
 
-| Column | Oracle Data Type | Key / Constraint | Meaning | Required | Unique |
-|---|---|---|---|---|---|
-| season_id | NUMBER | PK, CHECK, NOT NULL | Original season code | Yes | Yes |
-| season_name | VARCHAR2(10) | UNIQUE, NOT NULL | Season description | Yes | Yes |
+| Column | Oracle Data Type | Key / Constraint | Meaning | Importance | Required | Unique |
+|---|---|---|---|---|---|---|
+| season_id | NUMBER | PK, CHECK, NOT NULL | Original season code | Identifies the season associated with each date. | Yes | Yes |
+| season_name | VARCHAR2(10) | UNIQUE, NOT NULL | Season description | Provides a readable season name for reports and analysis. | Yes | Yes |
 
 **Table justification:**
 
@@ -45,15 +45,15 @@ This improves consistency and makes season descriptions easier to maintain.
 
 **Purpose:** Stores calendar information for each date represented in the dataset.
 
-| Column | Oracle Data Type | Key / Constraint | Meaning | Required | Unique |
-|---|---|---|---|---|---|
-| dteday | DATE | PK, NOT NULL | Calendar date | Yes | Yes |
-| season_id | NUMBER | FK, NOT NULL | Season code | Yes | No |
-| yr | NUMBER | CHECK, NOT NULL | Year code | Yes | No |
-| mnth | NUMBER | CHECK, NOT NULL | Month number | Yes | No |
-| weekday | NUMBER | CHECK, NOT NULL | Day-of-week code | Yes | No |
-| holiday | NUMBER | CHECK, NOT NULL | Holiday indicator | Yes | No |
-| workingday | NUMBER | CHECK, NOT NULL | Working-day indicator | Yes | No |
+| Column | Oracle Data Type | Key / Constraint | Meaning | Importance | Required | Unique |
+|---|---|---|---|---|---|---|
+| dteday | DATE | PK, NOT NULL | Calendar date | Identifies each calendar date and connects hourly records to it. | Yes | Yes |
+| season_id | NUMBER | FK, NOT NULL | Season code | Associates each date with a valid season. | Yes | No |
+| yr | NUMBER | CHECK, NOT NULL | Year code | Supports comparisons between the two dataset years. | Yes | No |
+| mnth | NUMBER | CHECK, NOT NULL | Month number | Supports monthly rental demand analysis. | Yes | No |
+| weekday | NUMBER | CHECK, NOT NULL | Day-of-week code | Helps analyze differences in demand across weekdays. | Yes | No |
+| holiday | NUMBER | CHECK, NOT NULL | Holiday indicator | Identifies whether a date is a holiday. | Yes | No |
+| workingday | NUMBER | CHECK, NOT NULL | Working-day indicator | Helps compare demand on working and non-working days. | Yes | No |
 
 **Table justification:**
 
@@ -65,9 +65,9 @@ The table also references `SEASON` through `season_id`, ensuring that each date 
 
 **Purpose:** Stores valid hours of the day.
 
-| Column | Oracle Data Type | Key / Constraint | Meaning | Required | Unique |
-|---|---|---|---|---|---|
-| hr | NUMBER | PK, CHECK, NOT NULL | Hour of day (0–23) | Yes | Yes |
+| Column | Oracle Data Type | Key / Constraint | Meaning | Importance | Required | Unique |
+|---|---|---|---|---|---|---|
+| hr | NUMBER | PK, CHECK, NOT NULL | Hour of day (0–23) | Provides a valid hour reference for hourly rental records. | Yes | Yes |
 
 **Table justification:**
 
@@ -79,10 +79,10 @@ This prevents invalid hour values from being inserted into hourly rental records
 
 **Purpose:** Stores the weather categories used in the original dataset.
 
-| Column | Oracle Data Type | Key / Constraint | Meaning | Required | Unique |
-|---|---|---|---|---|---|
-| weather_id | NUMBER | PK, CHECK, NOT NULL | Weather category code | Yes | Yes |
-| description | VARCHAR2(100) | UNIQUE, NOT NULL | Weather description | Yes | Yes |
+| Column | Oracle Data Type | Key / Constraint | Meaning | Importance | Required | Unique |
+|---|---|---|---|---|---|---|
+| weather_id | NUMBER | PK, CHECK, NOT NULL | Weather category code | Identifies each weather category referenced by rental records. | Yes | Yes |
+| description | VARCHAR2(100) | UNIQUE, NOT NULL | Weather description | Provides readable weather information for reporting and analysis. | Yes | Yes |
 
 **Table justification:**
 
@@ -94,18 +94,18 @@ The `weather_id` column provides a unique identifier for each weather category.
 
 **Purpose:** Stores hourly bike rental measurements and rental counts.
 
-| Column | Oracle Data Type | Key / Constraint | Meaning | Required | Unique |
-|---|---|---|---|---|---|
-| instant | NUMBER | PK, NOT NULL | Original record identifier | Yes | Yes |
-| dteday | DATE | FK, UQ composite, NOT NULL | Observation date | Yes | No |
-| hr | NUMBER | FK, UQ composite, NOT NULL | Observation hour | Yes | No |
-| weather_id | NUMBER | FK, NOT NULL | Weather category | Yes | No |
-| temp | NUMBER | CHECK, NOT NULL | Normalized temperature | Yes | No |
-| atemp | NUMBER | CHECK, NOT NULL | Normalized feeling temperature | Yes | No |
-| hum | NUMBER | CHECK, NOT NULL | Normalized humidity | Yes | No |
-| windspeed | NUMBER | CHECK, NOT NULL | Normalized wind speed | Yes | No |
-| casual | NUMBER | CHECK, NOT NULL | Casual rental count | Yes | No |
-| registered | NUMBER | CHECK, NOT NULL | Registered rental count | Yes | No |
+| Column | Oracle Data Type | Key / Constraint | Meaning | Importance | Required | Unique |
+|---|---|---|---|---|---|---|
+| instant | NUMBER | PK, NOT NULL | Original record identifier | Uniquely identifies every hourly rental record. | Yes | Yes |
+| dteday | DATE | FK, UQ composite, NOT NULL | Observation date | Connects each rental record to its calendar information. | Yes | No |
+| hr | NUMBER | FK, UQ composite, NOT NULL | Observation hour | Identifies the hour when the rental observation was recorded. | Yes | No |
+| weather_id | NUMBER | FK, NOT NULL | Weather category | Connects each rental observation to its weather description. | Yes | No |
+| temp | NUMBER | CHECK, NOT NULL | Normalized temperature | Supports analysis of rental demand in relation to temperature. | Yes | No |
+| atemp | NUMBER | CHECK, NOT NULL | Normalized feeling temperature | Supports analysis using apparent temperature. | Yes | No |
+| hum | NUMBER | CHECK, NOT NULL | Normalized humidity | Supports analysis of rental demand in relation to humidity. | Yes | No |
+| windspeed | NUMBER | CHECK, NOT NULL | Normalized wind speed | Supports analysis of rental demand in relation to wind conditions. | Yes | No |
+| casual | NUMBER | CHECK, NOT NULL | Casual rental count | Records rentals made by casual users. | Yes | No |
+| registered | NUMBER | CHECK, NOT NULL | Registered rental count | Records rentals made by registered users. | Yes | No |
 
 **Table justification:**
 
@@ -135,9 +135,9 @@ The database design follows the principles of normalization up to Third Normal F
 
 ### Second Normal Form (2NF)
 
-- Non-key attributes depend on the whole key.
-- Calendar information is stored in `DATE_DIM`, rather than being repeated for every hourly rental record.
-- The hourly rental table uses a single-column primary key, `instant`.
+- Non-key attributes depend on the whole primary key.
+- The `HOURLY_RENTAL` table uses a single-column primary key, `instant`, so partial dependency on a composite primary key does not occur.
+- Calendar information is stored in `DATE_DIM` rather than being repeated for every hourly rental record.
 
 ### Third Normal Form (3NF)
 
@@ -147,45 +147,89 @@ The database design follows the principles of normalization up to Third Normal F
 - Hour information is stored in `HOUR_DIM`.
 - Calendar attributes are stored against the date in `DATE_DIM`.
 
-This organization reduces unnecessary repetition and supports consistent data maintenance.
+This organization reduces unnecessary repetition, separates reference information from rental measurements, and supports consistent data maintenance.
 
 ---
 
-## 4. Primary, Foreign, Unique and Check Constraints
+## 4. Database Constraints
 
-The database uses named constraints to maintain data integrity.
+The database uses named constraints to maintain data integrity. These constraints enforce primary keys, foreign keys, unique values, valid data ranges and mandatory columns.
 
-| Table | Constraint | Purpose |
-|---|---|---|
-| SEASON | PK_SEASON | Uniquely identifies each season. |
-| SEASON | UQ_SEASON_NAME | Prevents duplicate season names. |
-| SEASON | CK_SEASON_ID | Restricts season IDs to valid values. |
-| SEASON | CK_SEASON_ID_NN | Prevents NULL season IDs. |
-| SEASON | CK_SEASON_NAME_NN | Prevents NULL season names. |
-| DATE_DIM | PK_DATE_DIM | Uniquely identifies each date. |
-| DATE_DIM | FK_DATE_SEASON | Ensures each date references an existing season. |
-| DATE_DIM | CK_DATE_HOLIDAY | Validates holiday values. |
-| DATE_DIM | CK_DATE_MONTH | Validates month values. |
-| DATE_DIM | CK_DATE_WEEKDAY | Validates weekday values. |
-| DATE_DIM | CK_DATE_WORKINGDAY | Validates working-day values. |
-| DATE_DIM | CK_DATE_YR | Validates year values. |
-| DATE_DIM | CK_DATE_*_NN | Ensures mandatory date columns are not NULL. |
-| HOUR_DIM | PK_HOUR_DIM | Uniquely identifies each hour. |
-| HOUR_DIM | CK_HOUR_RANGE | Restricts hours to 0–23. |
-| HOUR_DIM | CK_HOUR_HR_NN | Prevents NULL hour values. |
-| WEATHER_SITUATION | PK_WEATHER_SITUATION | Uniquely identifies each weather category. |
-| WEATHER_SITUATION | UQ_WEATHER_DESCRIPTION | Prevents duplicate weather descriptions. |
-| WEATHER_SITUATION | CK_WEATHER_ID | Restricts weather IDs to valid values. |
-| WEATHER_SITUATION | CK_WEATHER_*_NN | Prevents NULL mandatory values. |
-| HOURLY_RENTAL | PK_HOURLY_RENTAL | Uniquely identifies each hourly rental record. |
-| HOURLY_RENTAL | FK_RENTAL_DATE | References an existing date. |
-| HOURLY_RENTAL | FK_RENTAL_HOUR | References an existing hour. |
-| HOURLY_RENTAL | FK_RENTAL_WEATHER | References an existing weather category. |
-| HOURLY_RENTAL | UQ_RENTAL_DATE_HOUR | Prevents duplicate date-and-hour combinations. |
-| HOURLY_RENTAL | CK_RENTAL_* | Validates measurements and rental counts. |
-| HOURLY_RENTAL | CK_RENTAL_*_NN | Prevents NULL mandatory values. |
+### 4.1 SEASON
 
-All constraints are intended to remain enabled and validated. The database validation script checks their actual status.
+- **Primary key:** `PK_SEASON`
+- **Unique constraint:** `UQ_SEASON_NAME`
+- **Check constraint:** `CK_SEASON_ID` — ensures season IDs are between 1 and 4.
+- **NOT NULL constraints:**
+  - `CK_SEASON_ID_NN`
+  - `CK_SEASON_NAME_NN`
+
+### 4.2 DATE_DIM
+
+- **Primary key:** `PK_DATE_DIM`
+- **Foreign key:** `FK_DATE_SEASON` — references `SEASON(SEASON_ID)`.
+- **Check constraints:**
+  - `CK_DATE_HOLIDAY`
+  - `CK_DATE_MONTH`
+  - `CK_DATE_WEEKDAY`
+  - `CK_DATE_WORKINGDAY`
+  - `CK_DATE_YR`
+- **NOT NULL constraints:**
+  - `CK_DATE_DTEDAY_NN`
+  - `CK_DATE_HOLIDAY_NN`
+  - `CK_DATE_MNTH_NN`
+  - `CK_DATE_SEASON_NN`
+  - `CK_DATE_WEEKDAY_NN`
+  - `CK_DATE_WORKINGDAY_NN`
+  - `CK_DATE_YR_NN`
+
+### 4.3 HOUR_DIM
+
+- **Primary key:** `PK_HOUR_DIM`
+- **Check constraint:** `CK_HOUR_RANGE` — ensures hour values are between 0 and 23.
+- **NOT NULL constraint:** `CK_HOUR_HR_NN`
+
+### 4.4 WEATHER_SITUATION
+
+- **Primary key:** `PK_WEATHER_SITUATION`
+- **Unique constraint:** `UQ_WEATHER_DESCRIPTION`
+- **Check constraint:** `CK_WEATHER_ID`
+- **NOT NULL constraints:**
+  - `CK_WEATHER_DESCRIPTION_NN`
+  - `CK_WEATHER_ID_NN`
+
+### 4.5 HOURLY_RENTAL
+
+- **Primary key:** `PK_HOURLY_RENTAL`
+- **Unique constraint:** `UQ_RENTAL_DATE_HOUR` — prevents duplicate date-and-hour combinations.
+- **Foreign keys:**
+  - `FK_RENTAL_DATE` — references `DATE_DIM(DTEDAY)` and uses `ON DELETE CASCADE`.
+  - `FK_RENTAL_HOUR` — references `HOUR_DIM(HR)`.
+  - `FK_RENTAL_WEATHER` — references `WEATHER_SITUATION(WEATHER_ID)`.
+- **Check constraints:**
+  - `CK_RENTAL_ATEMP`
+  - `CK_RENTAL_CASUAL`
+  - `CK_RENTAL_HUM`
+  - `CK_RENTAL_REGISTERED`
+  - `CK_RENTAL_TEMP`
+  - `CK_RENTAL_WINDSPEED`
+- **NOT NULL constraints:**
+  - `CK_RENTAL_ATEMP_NN`
+  - `CK_RENTAL_CASUAL_NN`
+  - `CK_RENTAL_DTEDAY_NN`
+  - `CK_RENTAL_HR_NN`
+  - `CK_RENTAL_HUM_NN`
+  - `CK_RENTAL_INSTANT_NN`
+  - `CK_RENTAL_REGISTERED_NN`
+  - `CK_RENTAL_TEMP_NN`
+  - `CK_RENTAL_WEATHER_NN`
+  - `CK_RENTAL_WINDSPEED_NN`
+
+### 4.6 Constraint Validation
+
+All constraints are **ENABLED** and **VALIDATED** in the Oracle database. Their status was verified using Oracle's data dictionary views.
+
+Constraint tests were also performed to demonstrate that invalid INSERT and UPDATE operations are rejected. These tests confirmed that the database correctly enforces primary key, foreign key, unique, CHECK and NOT NULL constraints.
 
 ---
 
@@ -298,6 +342,7 @@ The database uses the following primary and unique keys:
 | 4 | Winter |
 
 - The original weather categories are represented by four weather IDs, with their descriptions stored in `WEATHER_SITUATION`.
+- The original dataset contains seasonal codes whose date ranges overlap at some calendar-month boundaries. The original season labels are retained rather than changing the source classifications.
 
 ---
 
@@ -338,22 +383,83 @@ The daily dataset is not inserted into the hourly rental table. Instead, daily r
 
 The source contains 76 dates with fewer than 24 hourly records. These records are retained because they are present in the original dataset and are not automatically considered invalid.
 
+### 12.1 Data Cleaning Summary
+
+The source data was imported into staging tables before conversion and loading into the normalized tables.
+
+The following checks were performed:
+
+| Cleaning or validation activity | Result |
+|---|---:|
+| Hourly staging records | 17,379 |
+| Daily staging records | 731 |
+| Missing values in hourly source | 0 |
+| Duplicate records in hourly source | 0 |
+| Duplicate records in daily source | 0 |
+| Hourly records loaded into HOURLY_RENTAL | 17,379 |
+| Dates loaded into DATE_DIM | 731 |
+
+No missing values or duplicate records were identified in the source datasets. Therefore, no records needed to be removed because of missing values or duplication.
+
+The source records were retained and converted into the appropriate Oracle data types before being inserted into the normalized tables.
+
 ---
 
 ## 13. Phase IV Validation
 
-The following validation checks are performed:
+The following validation checks were performed to confirm the correctness and consistency of the database.
 
-1. Staging and normalized table row counts are compared.
-2. Date ranges and hourly record completeness are checked.
-3. Foreign key relationships are checked for orphan records.
-4. Daily totals are compared against grouped hourly totals.
-5. Primary key, foreign key, unique, CHECK, and NOT NULL constraints are verified.
-6. Constraint status and validation status are checked.
-7. Indexes are verified to ensure they are stored in the `BIKESHARE_IDX` tablespace.
-8. Database views are checked to confirm their availability and definitions.
-9. Constraint tests verify that invalid INSERT and UPDATE operations are rejected.
-10. Referential action tests verify the implemented foreign key deletion behavior.
+### 13.1 Row Count Validation
+
+| Table | Verified records |
+|---|---:|
+| SEASON | 4 |
+| DATE_DIM | 731 |
+| HOUR_DIM | 24 |
+| WEATHER_SITUATION | 4 |
+| HOURLY_RENTAL | 17,379 |
+
+The staging tables contained 17,379 hourly records and 731 daily records.
+
+The normalized tables contained the expected number of records.
+
+### 13.2 Referential Integrity Validation
+
+| Relationship checked | Orphan records |
+|---|---:|
+| DATE_DIM → SEASON | 0 |
+| HOURLY_RENTAL → DATE_DIM | 0 |
+| HOURLY_RENTAL → HOUR_DIM | 0 |
+| HOURLY_RENTAL → WEATHER_SITUATION | 0 |
+
+No orphan foreign key records were found.
+
+### 13.3 Daily and Hourly Total Validation
+
+Daily rental totals were compared with the totals calculated by grouping hourly rental records by date.
+
+**Result:** 0 daily total mismatches were identified.
+
+### 13.4 Constraint Validation
+
+All database constraints were verified as:
+
+- Status: `ENABLED`
+- Validation status: `VALIDATED`
+
+Constraint tests confirmed that invalid INSERT and UPDATE operations were rejected.
+
+### 13.5 Other Validation Activities
+
+The following activities were also performed:
+
+1. Date ranges and hourly record completeness were checked.
+2. Foreign key relationships were checked for orphan records.
+3. Primary key, foreign key, unique, CHECK, and NOT NULL constraints were tested.
+4. Referential action tests verified the implemented foreign key deletion behavior.
+5. Indexes were checked to confirm that they were stored in the `BIKESHARE_IDX` tablespace.
+6. Database views were checked to confirm their availability and definitions.
+7. Reporting queries using joins, GROUP BY and subqueries were used to examine the loaded data.
 
 The database validation results are recorded in the Phase IV SQL test scripts and supporting screenshots.
 
@@ -363,17 +469,40 @@ The database validation results are recorded in the Phase IV SQL test scripts an
 
 Indexes are used to improve the performance of queries involving foreign keys and frequently searched columns.
 
-The database includes:
+The database includes the following indexes:
 
-- An index on `DATE_DIM.SEASON_ID`.
-- An index on `HOURLY_RENTAL.HR`.
-- An index on `HOURLY_RENTAL.WEATHER_ID`.
-- A unique composite index on `HOURLY_RENTAL(DTEDAY, HR)`.
+- `IDX_DATE_SEASON` on `DATE_DIM(SEASON_ID)`.
+- `IDX_RENTAL_HOUR` on `HOURLY_RENTAL(HR)`.
+- `IDX_RENTAL_WEATHER` on `HOURLY_RENTAL(WEATHER_ID)`.
+- A unique composite index created by `UQ_RENTAL_DATE_HOUR` on `HOURLY_RENTAL(DTEDAY, HR)`.
 - Primary key and unique constraint indexes.
 
-The indexes are stored in the `BIKESHARE_IDX` tablespace.
+All indexes were verified as being stored in the `BIKESHARE_IDX` tablespace.
 
-Execution plans are compared to demonstrate how indexes influence query execution. The Oracle optimizer may still choose a full table scan when it estimates that this is more efficient.
+### 14.1 Execution Plan Comparison
+
+An execution plan comparison was performed using the following query:
+
+```sql
+SELECT *
+FROM HOURLY_RENTAL
+WHERE HR = 8;
+```
+
+The query was examined without forcing index usage and then with an index hint requesting `IDX_RENTAL_HOUR`.
+
+The following results were obtained:
+
+| Execution plan | Access method | Estimated cost |
+|---|---|---:|
+| Without forced index usage | TABLE ACCESS FULL | 32 |
+| With index hint | INDEX RANGE SCAN followed by TABLE ACCESS BY INDEX ROWID | 114 |
+
+Without the index hint, Oracle selected a full table scan because it estimated that this was more efficient for retrieving the matching records.
+
+When index usage was requested, Oracle used `IDX_RENTAL_HOUR` to locate matching records. However, retrieving the corresponding table rows increased the estimated total cost.
+
+This comparison demonstrates that creating an index does not guarantee that every query will execute more efficiently using that index. Oracle's optimizer selects an execution plan based on its cost estimates and the expected number of rows returned.
 
 ---
 
@@ -389,5 +518,7 @@ The database provides the following views:
 | VW_RENTAL_READ_ONLY | Provides a protected read-only view of selected rental columns. |
 
 The `VW_RENTAL_READ_ONLY` view uses the `WITH READ ONLY` option to prevent INSERT, UPDATE, and DELETE operations through the view.
+
+The views support reporting and analysis without requiring users to repeatedly write the underlying queries.
 
 ---
