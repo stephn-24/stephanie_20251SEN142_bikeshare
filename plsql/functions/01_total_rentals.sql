@@ -1,3 +1,4 @@
+
 /*
   Project: Bike-Sharing Demand Analysis and
            Operational Decision Support System
@@ -15,6 +16,7 @@ RETURN NUMBER
 IS
     v_total NUMBER;
 BEGIN
+    -- Validate the input.
     IF p_instant IS NULL OR p_instant <= 0 THEN
         RAISE_APPLICATION_ERROR(
             -20031,
@@ -22,6 +24,7 @@ BEGIN
         );
     END IF;
 
+    -- Calculate total rentals.
     SELECT CASUAL + REGISTERED
     INTO v_total
     FROM HOURLY_RENTAL
@@ -43,9 +46,14 @@ EXCEPTION
         );
 
     WHEN OTHERS THEN
-        RAISE_APPLICATION_ERROR(
-            -20034,
-            'Could not calculate total rentals: ' || SQLERRM
-        );
+        -- Preserve application errors raised by this function.
+        IF SQLCODE BETWEEN -20999 AND -20000 THEN
+            RAISE;
+        ELSE
+            RAISE_APPLICATION_ERROR(
+                -20034,
+                'Could not calculate total rentals: ' || SQLERRM
+            );
+        END IF;
 END;
 /
