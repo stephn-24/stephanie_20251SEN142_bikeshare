@@ -10,7 +10,7 @@
 
 ## 1. Database Overview
 
-The database stores hourly bike-sharing rental information from the Capital Bikeshare system in Washington, D.C., covering the years 2011–2012.
+The database stores hourly bike-sharing rental information from the Capital Bikeshare system in Washington, D.C., covering 2011–2012.
 
 The database uses five normalized tables:
 
@@ -21,8 +21,6 @@ The database uses five normalized tables:
 5. `HOURLY_RENTAL`
 
 The design separates descriptive reference information from hourly rental measurements. This reduces unnecessary data repetition, supports data consistency, and maintains referential integrity through primary and foreign keys.
-
----
 
 ## 2. Table Definitions and Data Dictionary
 
@@ -57,7 +55,7 @@ This improves consistency and makes season descriptions easier to maintain.
 
 **Table justification:**
 
-The `DATE_DIM` table stores calendar attributes once for each date. These attributes do not need to be repeated in every hourly rental record.
+The `DATE_DIM` table stores calendar attributes once for each date. These attributes depend on the date, not on an individual hourly rental record. Storing them separately avoids repeating the same calendar information in every hourly record.
 
 The table also references `SEASON` through `season_id`, ensuring that each date is associated with a valid season.
 
@@ -121,8 +119,6 @@ The total rental count is derived as:
 
 Therefore, the total count is not stored as a separate column because it can be calculated whenever required.
 
----
-
 ## 3. Normalization and Third Normal Form (3NF)
 
 The database design follows the principles of normalization up to Third Normal Form.
@@ -137,7 +133,7 @@ The database design follows the principles of normalization up to Third Normal F
 
 - Non-key attributes depend on the whole primary key.
 - The `HOURLY_RENTAL` table uses a single-column primary key, `instant`, so partial dependency on a composite primary key does not occur.
-- Calendar information is stored in `DATE_DIM` rather than being repeated for every hourly rental record.
+- Calendar attributes are stored in `DATE_DIM` rather than being repeated for every hourly rental record.
 
 ### Third Normal Form (3NF)
 
@@ -145,15 +141,13 @@ The database design follows the principles of normalization up to Third Normal F
 - Season descriptions are stored in `SEASON`.
 - Weather descriptions are stored in `WEATHER_SITUATION`.
 - Hour information is stored in `HOUR_DIM`.
-- Calendar attributes are stored against the date in `DATE_DIM`.
+- Calendar attributes depend on the date (`dteday`) and are stored in `DATE_DIM`, rather than being repeated in every hourly rental record.
 
 This organization reduces unnecessary repetition, separates reference information from rental measurements, and supports consistent data maintenance.
 
----
-
 ## 4. Database Constraints
 
-The database uses named constraints to maintain data integrity. These constraints enforce primary keys, foreign keys, unique values, valid data ranges and mandatory columns.
+The database uses named constraints to maintain data integrity. These constraints enforce primary keys, foreign keys, unique values, valid data ranges, and mandatory columns.
 
 ### 4.1 SEASON
 
@@ -227,11 +221,9 @@ The database uses named constraints to maintain data integrity. These constraint
 
 ### 4.6 Constraint Validation
 
-All constraints are **ENABLED** and **VALIDATED** in the Oracle database. Their status was verified using Oracle's data dictionary views.
+All constraints are **ENABLED** and **VALIDATED** in the Oracle database. Their status was verified using Oracle data dictionary views.
 
-Constraint tests were also performed to demonstrate that invalid INSERT and UPDATE operations are rejected. These tests confirmed that the database correctly enforces primary key, foreign key, unique, CHECK and NOT NULL constraints.
-
----
+Constraint tests were performed to demonstrate that invalid INSERT and UPDATE operations are rejected. These tests confirmed that the database correctly enforces primary key, foreign key, unique, CHECK, and NOT NULL constraints.
 
 ## 5. Relationships
 
@@ -246,8 +238,6 @@ Each hourly rental record references exactly one date, hour, and weather categor
 
 The combination of `dteday` and `hr` is unique in `HOURLY_RENTAL`.
 
----
-
 ## 6. Relationship Cardinality and Optionality
 
 | Parent table | Child table | Parent-side participation | Child-side participation |
@@ -258,8 +248,6 @@ The combination of `dteday` and `hr` is unique in `HOURLY_RENTAL`.
 | WEATHER_SITUATION | HOURLY_RENTAL | One weather category may have zero or many hourly records (0..*) | Every hourly record must reference exactly one weather category (1..1) |
 
 All foreign keys in `HOURLY_RENTAL` and `DATE_DIM` are mandatory.
-
----
 
 ## 7. Foreign Key Delete Decision Table
 
@@ -272,7 +260,7 @@ The following deletion rules are implemented in the database.
 | FK_RENTAL_HOUR | HOUR_DIM | HOURLY_RENTAL | NO ACTION | An hour referenced by rental records must not be deleted. |
 | FK_RENTAL_WEATHER | WEATHER_SITUATION | HOURLY_RENTAL | NO ACTION | A weather category referenced by rental records must not be deleted. |
 
-### Why ON DELETE SET NULL Is Not Used
+### 7.1 Why ON DELETE SET NULL Is Not Used
 
 The foreign key columns in this design are mandatory and have NOT NULL constraints.
 
@@ -280,13 +268,19 @@ Using `ON DELETE SET NULL` would attempt to set a child foreign key to NULL when
 
 Therefore, SET NULL is not appropriate for the current database design.
 
-### Oracle Key Updates
+### 7.2 Foreign Key Deletion Test Results
+
+The following referential action tests were performed:
+
+- **CASCADE test:** Passed. Deleting a temporary test date automatically deleted its dependent hourly rental record.
+- **NO ACTION test:** Passed. Deleting a season referenced by a date was rejected.
+- **Rollback test:** Passed. The original database records were preserved after the tests were rolled back.
+
+### 7.3 Oracle Key Updates
 
 Oracle does not support `ON UPDATE CASCADE`.
 
 Referenced primary keys should therefore remain stable. If a referenced key needs to change, the related records must be handled in a controlled transaction while maintaining referential integrity.
-
----
 
 ## 8. Candidate and Unique Keys
 
@@ -300,8 +294,6 @@ The database uses the following primary and unique keys:
 - `weather_id` is the primary key of `WEATHER_SITUATION`.
 - `season_name` is unique in `SEASON`.
 - `description` is unique in `WEATHER_SITUATION`.
-
----
 
 ## 9. Source Field Mapping
 
@@ -325,8 +317,6 @@ The database uses the following primary and unique keys:
 | registered | HOURLY_RENTAL | registered |
 | cnt | Derived value: casual + registered | Not stored as a separate column |
 
----
-
 ## 10. Source Dataset Notes
 
 - Weather measurements are stored as scaled numeric values in the source dataset.
@@ -344,8 +334,6 @@ The database uses the following primary and unique keys:
 - The original weather categories are represented by four weather IDs, with their descriptions stored in `WEATHER_SITUATION`.
 - The original dataset contains seasonal codes whose date ranges overlap at some calendar-month boundaries. The original season labels are retained rather than changing the source classifications.
 
----
-
 ## 11. Phase IV Data Conversion Checklist
 
 | Source field(s) | Required conversion or treatment |
@@ -357,8 +345,6 @@ The database uses the following primary and unique keys:
 | cnt | Calculate as casual + registered and validate against the original source value. |
 
 All staging columns were imported as text before validation and conversion into the normalized database tables.
-
----
 
 ## 12. Dataset and Loading Summary
 
@@ -402,8 +388,6 @@ The following checks were performed:
 No missing values or duplicate records were identified in the source datasets. Therefore, no records needed to be removed because of missing values or duplication.
 
 The source records were retained and converted into the appropriate Oracle data types before being inserted into the normalized tables.
-
----
 
 ## 13. Phase IV Validation
 
@@ -459,11 +443,9 @@ The following activities were also performed:
 4. Referential action tests verified the implemented foreign key deletion behavior.
 5. Indexes were checked to confirm that they were stored in the `BIKESHARE_IDX` tablespace.
 6. Database views were checked to confirm their availability and definitions.
-7. Reporting queries using joins, GROUP BY and subqueries were used to examine the loaded data.
+7. Reporting queries using JOIN, GROUP BY, and subqueries were prepared to examine the loaded data.
 
 The database validation results are recorded in the Phase IV SQL test scripts and supporting screenshots.
-
----
 
 ## 14. Indexing Strategy
 
@@ -504,8 +486,6 @@ When index usage was requested, Oracle used `IDX_RENTAL_HOUR` to locate matching
 
 This comparison demonstrates that creating an index does not guarantee that every query will execute more efficiently using that index. Oracle's optimizer selects an execution plan based on its cost estimates and the expected number of rows returned.
 
----
-
 ## 15. Database Views
 
 The database provides the following views:
@@ -519,6 +499,6 @@ The database provides the following views:
 
 The `VW_RENTAL_READ_ONLY` view uses the `WITH READ ONLY` option to prevent INSERT, UPDATE, and DELETE operations through the view.
 
-The views support reporting and analysis without requiring users to repeatedly write the underlying queries.
+The read-only protection was tested by attempting an UPDATE through the view. Oracle rejected the operation with `ORA-42399`, confirming that the view is read-only.
 
----
+The views support reporting and analysis without requiring users to repeatedly write the underlying queries.
