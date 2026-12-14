@@ -1,0 +1,43 @@
+/*
+PHASE VI - FUNCTIONAL TEST PREPARATION
+PROJECT: Bike-Sharing Demand Analysis and Operational
+         Decision Support System
+STUDENT: Uwakowe Stephanie
+STUDENT ID: 20251SEN142
+GROUP: I
+PURPOSE: Inspect HOURLY_RENTAL before functional testing.
+*/
+
+-- 1. Display table columns and data types.
+SELECT
+    COLUMN_ID,
+    COLUMN_NAME,
+    DATA_TYPE,
+    DATA_LENGTH,
+    NULLABLE
+FROM USER_TAB_COLUMNS
+WHERE TABLE_NAME = 'HOURLY_RENTAL'
+ORDER BY COLUMN_ID;
+
+-- 2. Display primary keys, foreign keys and other constraints.
+SELECT
+    CONSTRAINT_NAME,
+    CONSTRAINT_TYPE,
+    SEARCH_CONDITION,
+    STATUS
+FROM USER_CONSTRAINTS
+WHERE TABLE_NAME = 'HOURLY_RENTAL'
+ORDER BY CONSTRAINT_TYPE, CONSTRAINT_NAME;
+
+-- 3. Display existing indexes.
+SELECT
+    INDEX_NAME,
+    UNIQUENESS
+FROM USER_INDEXES
+WHERE TABLE_NAME = 'HOURLY_RENTAL'
+ORDER BY INDEX_NAME;
+
+-- 4. Display a few existing records.
+SELECT *
+FROM HOURLY_RENTAL
+FETCH FIRST 5 ROWS ONLY;
