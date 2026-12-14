@@ -1,59 +1,100 @@
-
 /*
   Project: Bike-Sharing Demand Analysis and
            Operational Decision Support System
   Student: Uwakowe Stephanie
   Student ID: 20251SEN142
   Group: I
-  File: 01_total_rentals.sql
-  Purpose: Calculate total rentals for a specific rental record.
+  File: 04_test_total_rentals.sql
+  Purpose: Test FN_TOTAL_RENTALS with valid and invalid inputs.
 */
 
-CREATE OR REPLACE FUNCTION FN_TOTAL_RENTALS (
-    p_instant IN HOURLY_RENTAL.INSTANT%TYPE
-)
-RETURN NUMBER
-IS
-    v_total NUMBER;
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_instant  HOURLY_RENTAL.INSTANT%TYPE;
+    v_expected NUMBER;
+    v_actual   NUMBER;
+    v_rejected BOOLEAN;
 BEGIN
-    -- Validate the input.
-    IF p_instant IS NULL OR p_instant <= 0 THEN
+    DBMS_OUTPUT.PUT_LINE('===== FUNCTION 1 TEST =====');
+
+    -- Test 1: Valid rental record.
+    SELECT INSTANT, CASUAL + REGISTERED
+    INTO v_instant, v_expected
+    FROM HOURLY_RENTAL
+    WHERE INSTANT = (
+        SELECT MIN(INSTANT)
+        FROM HOURLY_RENTAL
+    );
+
+    v_actual := FN_TOTAL_RENTALS(v_instant);
+
+    DBMS_OUTPUT.PUT_LINE('Expected total: ' || v_expected);
+    DBMS_OUTPUT.PUT_LINE('Function result: ' || v_actual);
+
+    IF v_actual = v_expected THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'PASS: Total rentals calculated correctly.'
+        );
+    ELSE
         RAISE_APPLICATION_ERROR(
-            -20031,
-            'A valid rental record ID is required.'
+            -20141,
+            'Total rentals calculation is incorrect.'
         );
     END IF;
 
-    -- Calculate total rentals.
-    SELECT CASUAL + REGISTERED
-    INTO v_total
-    FROM HOURLY_RENTAL
-    WHERE INSTANT = p_instant;
+    -- Test 2: Nonexistent rental record.
+    v_rejected := FALSE;
 
-    RETURN v_total;
+    BEGIN
+        v_actual := FN_TOTAL_RENTALS(999999999);
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE = -20032 THEN
+                v_rejected := TRUE;
+            ELSE
+                RAISE;
+            END IF;
+    END;
 
-EXCEPTION
-    WHEN NO_DATA_FOUND THEN
-        RAISE_APPLICATION_ERROR(
-            -20032,
-            'No rental record exists with the supplied ID.'
+    IF v_rejected THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'PASS: Nonexistent rental ID handled correctly.'
         );
-
-    WHEN TOO_MANY_ROWS THEN
+    ELSE
         RAISE_APPLICATION_ERROR(
-            -20033,
-            'More than one rental record was found.'
+            -20142,
+            'Nonexistent rental ID was not rejected.'
         );
+    END IF;
 
-    WHEN OTHERS THEN
-        -- Preserve application errors raised by this function.
-        IF SQLCODE BETWEEN -20999 AND -20000 THEN
-            RAISE;
-        ELSE
-            RAISE_APPLICATION_ERROR(
-                -20034,
-                'Could not calculate total rentals: ' || SQLERRM
-            );
-        END IF;
+    -- Test 3: NULL rental ID.
+    v_rejected := FALSE;
+
+    BEGIN
+        v_actual := FN_TOTAL_RENTALS(NULL);
+    EXCEPTION
+        WHEN OTHERS THEN
+            IF SQLCODE = -20031 THEN
+                v_rejected := TRUE;
+            ELSE
+                RAISE;
+            END IF;
+    END;
+
+    IF v_rejected THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'PASS: NULL rental ID handled correctly.'
+        );
+    ELSE
+        RAISE_APPLICATION_ERROR(
+            -20143,
+            'NULL rental ID was not rejected.'
+        );
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE(
+        '===== FUNCTION 1 TEST COMPLETED ====='
+    );
 END;
 /
