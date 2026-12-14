@@ -1,0 +1,121 @@
+
+/*
+Project: Bike-Sharing Demand Analysis and Operational Decision Support System
+Student: Uwakowe Stephanie
+Student ID: 20251SEN142
+Group: [Insert group]
+Script: 07_load_tables.sql
+Purpose: Load validated staging data into normalized tables.
+*/
+
+-- Ensure the target tables are empty before loading.
+-- This script intentionally does not delete existing records.
+
+DECLARE
+    v_count NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_count FROM SEASON;
+    IF v_count <> 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'SEASON is not empty.');
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM DATE_DIM;
+    IF v_count <> 0 THEN
+        RAISE_APPLICATION_ERROR(-20002, 'DATE_DIM is not empty.');
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM HOUR_DIM;
+    IF v_count <> 0 THEN
+        RAISE_APPLICATION_ERROR(-20003, 'HOUR_DIM is not empty.');
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM WEATHER_SITUATION;
+    IF v_count <> 0 THEN
+        RAISE_APPLICATION_ERROR(-20004, 'WEATHER_SITUATION is not empty.');
+    END IF;
+
+    SELECT COUNT(*) INTO v_count FROM HOURLY_RENTAL;
+    IF v_count <> 0 THEN
+        RAISE_APPLICATION_ERROR(-20005, 'HOURLY_RENTAL is not empty.');
+    END IF;
+END;
+/
+
+-- 1. Load SEASON
+INSERT INTO SEASON (SEASON_ID, SEASON_NAME)
+VALUES (1, 'Winter');
+
+INSERT INTO SEASON (SEASON_ID, SEASON_NAME)
+VALUES (2, 'Spring');
+
+INSERT INTO SEASON (SEASON_ID, SEASON_NAME)
+VALUES (3, 'Summer');
+
+INSERT INTO SEASON (SEASON_ID, SEASON_NAME)
+VALUES (4, 'Fall');
+
+-- 2. Load HOUR_DIM
+INSERT INTO HOUR_DIM (HR)
+SELECT LEVEL - 1
+FROM DUAL
+CONNECT BY LEVEL <= 24;
+
+-- 3. Load WEATHER_SITUATION
+INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
+VALUES (1, 'Clear, Few clouds, Partly cloudy');
+
+INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
+VALUES (2, 'Mist and Cloudy, Mist and Broken clouds');
+
+INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
+VALUES (3, 'Light Snow, Light Rain and Thunderstorm');
+
+INSERT INTO WEATHER_SITUATION (WEATHER_ID, DESCRIPTION)
+VALUES (4, 'Heavy Rain and Ice Pallets');
+
+-- 4. Load DATE_DIM
+INSERT INTO DATE_DIM (
+    DTEDAY, SEASON_ID, YR, MNTH,
+    WEEKDAY, HOLIDAY, WORKINGDAY
+)
+SELECT
+    TO_DATE(TRIM(d.DTEDAY), 'YYYY-MM-DD'),
+    TO_NUMBER(d.SEASON),
+    TO_NUMBER(d.YR),
+    TO_NUMBER(d.MNTH),
+    TO_NUMBER(d.WEEKDAY),
+    TO_NUMBER(d.HOLIDAY),
+    TO_NUMBER(d.WORKINGDAY)
+FROM STG_DAILY_RENTAL d;
+
+-- 5. Load HOURLY_RENTAL
+INSERT INTO HOURLY_RENTAL (
+    INSTANT, DTEDAY, HR, WEATHER_ID,
+    TEMP, ATEMP, HUM, WINDSPEED,
+    CASUAL, REGISTERED
+)
+SELECT
+    TO_NUMBER(h.INSTANT),
+    TO_DATE(TRIM(h.DTEDAY), 'YYYY-MM-DD'),
+    TO_NUMBER(h.HR),
+    TO_NUMBER(h.WEATHERSIT),
+    TO_NUMBER(h.TEMP),
+    TO_NUMBER(h.ATEMP),
+    TO_NUMBER(h.HUM),
+    TO_NUMBER(h.WINDSPEED),
+    TO_NUMBER(h.CASUAL),
+    TO_NUMBER(h.REGISTERED)
+FROM STG_HOURLY_RENTAL h;
+
+COMMIT;
+
+-- 6. Verify loaded row counts
+SELECT 'SEASON' AS TABLE_NAME, COUNT(*) AS TOTAL_ROWS FROM SEASON
+UNION ALL
+SELECT 'DATE_DIM', COUNT(*) FROM DATE_DIM
+UNION ALL
+SELECT 'HOUR_DIM', COUNT(*) FROM HOUR_DIM
+UNION ALL
+SELECT 'WEATHER_SITUATION', COUNT(*) FROM WEATHER_SITUATION
+UNION ALL
+SELECT 'HOURLY_RENTAL', COUNT(*) FROM HOURLY_RENTAL;
