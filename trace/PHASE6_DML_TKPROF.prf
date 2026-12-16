@@ -1,0 +1,227 @@
+
+TKPROF: Release 23.0.0.0.0 - Development on Wed Dec 16 15:45:11 2026
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_4330_PHASE6_DML.trc
+Trace file version:
+   Version 23.26.3.0.0
+   Build label:    RDBMS_23.26.3.0.0DBRU_LINUX.X64_260704
+Sort options: exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SQL ID: 0z7ys2jrj9c4q Plan Hash: 1797839132
+
+INSERT INTO DEMAND_ALERT ( DTEDAY, HR, ACTUAL_DEMAND, DEMAND_THRESHOLD, 
+  ALERT_LEVEL, ALERT_STATUS ) 
+VALUES
+ ( DATE '2011-01-01', 0, 900, 500, 'HIGH', 'OPEN' ) RETURNING ALERT_ID INTO 
+  :O0 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.06       0.08          5         32         16           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.07       0.08          5         32         16           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 137     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  LOAD TABLE CONVENTIONAL  DEMAND_ALERT (cr=1104 pr=50 pw=0 time=361729 us starts=1 direct read=0 direct write=0)
+         1          1          1   SEQUENCE  ISEQ$$_73211 (cr=3 pr=0 pw=0 time=1449 us starts=1 direct read=0 direct write=0)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  sequence cache replenishment                    1        0.00          0.00
+  db file sequential read                         5        0.00          0.00
+********************************************************************************
+
+SQL ID: 6hakfywfwbxnh Plan Hash: 1008105805
+
+INSERT INTO AUDIT_LOG ( DB_USER, OS_USER, ACTION_TIME, TABLE_NAME, OPERATION, 
+  RESULT, REASON, ROWS_AFFECTED, EFFECTIVE_DATE, TEST_MODE, MESSAGE ) 
+VALUES
+ ( SYS_CONTEXT('USERENV', 'SESSION_USER'), SYS_CONTEXT('USERENV', 'OS_USER'), 
+  SYSTIMESTAMP, UPPER(:B6 ), UPPER(:B5 ), UPPER(:B4 ), UPPER(:B3 ), :B2 , 
+  PKG_BIKE_CLOCK.TODAY, PKG_BIKE_CLOCK.IS_TEST_MODE, :B1 )
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      2      0.04       0.05         11          1         22           2
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        3      0.04       0.06         11          1         22           2
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 137     (recursive depth: 2)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         0          0          0  LOAD TABLE CONVENTIONAL  AUDIT_LOG (cr=699 pr=38 pw=0 time=248063 us starts=1 direct read=0 direct write=0)
+         1          1          1   SEQUENCE  ISEQ$$_73229 (cr=3 pr=0 pw=0 time=7787 us starts=1 direct read=0 direct write=0)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  sequence cache replenishment                    1        0.00          0.00
+  db file sequential read                         6        0.00          0.01
+  db file scattered read                          1        0.00          0.00
+********************************************************************************
+
+SQL ID: byc5kwqb59967 Plan Hash: 4080709177
+
+SELECT COUNT(*) 
+FROM
+ HOLIDAYS WHERE HOLIDAY_DATE = :B1 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      2      0.01       0.01          2          2          0           0
+Fetch        2      0.00       0.00          5          2          0           2
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        5      0.01       0.01          7          4          0           2
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 137     (recursive depth: 2)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=1 pr=5 pw=0 time=1965 us starts=1 direct read=0 direct write=0)
+         0          0          0   INDEX UNIQUE SCAN UQ_HOLIDAY_DATE (cr=1 pr=5 pw=0 time=1945 us starts=1 direct read=0 direct write=0 cost=1 size=9 card=1)(object id 73228)
+
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  db file sequential read                         2        0.00          0.00
+  db file scattered read                          1        0.00          0.00
+********************************************************************************
+
+SQL ID: a8kwhrtdpgdqb Plan Hash: 4078234912
+
+UPDATE DEMAND_ALERT SET ALERT_STATUS = 'CLOSED', ACTUAL_DEMAND = 950 
+WHERE
+ ALERT_ID = :B1 
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.01       0.01          0          1          4           1
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        2      0.01       0.01          0          1          4           1
+
+Misses in library cache during parse: 1
+Misses in library cache during execute: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 137     (recursive depth: 1)
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         0          0          0  UPDATE  DEMAND_ALERT (cr=1 pr=0 pw=0 time=100 us starts=1 direct read=0 direct write=0)
+         1          1          1   INDEX UNIQUE SCAN PK_DEMAND_ALERT (cr=1 pr=0 pw=0 time=10 us starts=1 direct read=0 direct write=0 cost=1 size=33 card=1)(object id 73213)
+
+********************************************************************************
+
+SQL ID: 8ggw94h7mvxd7 Plan Hash: 0
+
+COMMIT
+
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        4      0.00       0.00          0          0          0           0
+Execute      4      0.00       0.00          0          0          4           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        8      0.00       0.00          0          0          4           0
+
+Misses in library cache during parse: 0
+Parsing user id: 137     (recursive depth: 1)
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        0      0.00       0.00          0          0          0           0
+Execute      0      0.00       0.00          0          0          0           0
+Fetch        0      0.00       0.00          0          0          0           0
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        0      0.00       0.00          0          0          0           0
+
+Misses in library cache during parse: 0
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse      105      0.07       0.06          0         19          0           0
+Execute    355      0.40       0.47         22        141         56           7
+Fetch      534      0.03       0.05         39       1276          0         713
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total      994      0.50       0.59         61       1436         56         720
+
+Misses in library cache during parse: 46
+Misses in library cache during execute: 48
+
+Elapsed times include waiting on following events:
+  Event waited on                             Times   Max. Wait  Total Waited
+  ----------------------------------------   Waited  ----------  ------------
+  Allocate CGA memory from OS                     7        0.00          0.00
+  Allocate UGA memory from OS                     7        0.00          0.00
+  db file sequential read                        39        0.00          0.04
+  db file scattered read                          4        0.00          0.00
+  sequence cache replenishment                    2        0.00          0.00
+
+    5  user  SQL statements in session.
+   94  internal SQL statements in session.
+   99  SQL statements in session.
+********************************************************************************
+Trace file: /opt/oracle/diag/rdbms/free/FREE/trace/FREE_ora_4330_PHASE6_DML.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  
+       1  session in tracefile.
+       5  user  SQL statements in trace file.
+      94  internal SQL statements in trace file.
+      99  SQL statements in trace file.
+      65  unique SQL statements in trace file.
+    2124  lines in trace file.
+       1  elapsed seconds in trace file.
+
+
