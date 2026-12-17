@@ -6,14 +6,13 @@
 **Instructor:** Eric Maniraguha  
 **Academic Year:** 2026–2027
 
-
 ## 1. Project Overview
 
-The Bike-Sharing Demand Analysis and Operational Decision Support System is a proposed database application for analysing historical bike-sharing rental demand.
+The Bike-Sharing Demand Analysis and Operational Decision Support System is an Oracle database application developed to analyse historical bike-sharing rental demand.
 
-The project will use historical rental data to identify patterns and understand how factors such as time, season and weather relate to bicycle rentals.
+The project uses historical rental data to identify patterns and understand how factors such as time, season, weather and customer type relate to bicycle rentals.
 
-Oracle Database and PL/SQL will be used to store and analyse the data, while Oracle APEX will provide an interactive dashboard for presenting the results.
+Oracle Database AI 26ai and PL/SQL are used to store, validate and analyse the data. Oracle APEX provides an interactive dashboard for presenting analytical results and supporting operational decision-making.
 
 ## 2. Problem Statement
 
@@ -23,11 +22,11 @@ Understanding these patterns can help bike-sharing operators identify periods of
 
 However, historical rental data needs to be properly organised and analysed before it can provide useful information.
 
-This project addresses this problem by proposing an Oracle database application that analyses historical rental records and presents meaningful insights.
+This project addresses this problem through an Oracle database application that analyses historical rental records and presents meaningful insights.
 
 ## 3. Project Objectives
 
-The main objective is to design a database application that analyses historical bike-sharing demand and supports operational decision-making.
+The main objective is to develop a database application that analyses historical bike-sharing demand and supports operational decision-making.
 
 The specific objectives are to:
 
@@ -38,13 +37,15 @@ The specific objectives are to:
 5. Generate indicators for historical periods of high and low demand.
 6. Present analytical results through an interactive dashboard.
 
-## 4. Proposed Solution
+## 4. Implemented Solution
 
-The proposed solution is an Oracle database application that will organise historical bike-sharing data and process it using PL/SQL.
+The project was implemented using Oracle Database AI 26ai, PL/SQL and Oracle APEX.
 
-The application will analyse rental patterns, calculate useful indicators and present the results through an Oracle APEX dashboard.
+The database stores historical bike-sharing information in related tables and provides views for analysing hourly, daily and seasonal rental demand.
 
-This will allow users to explore the historical data and understand changes in rental demand.
+PL/SQL procedures, functions, packages and triggers implement the database processing, analytical operations, demand-alert generation and auditing functionality.
+
+The Oracle APEX application presents the analytical results through interactive KPI cards, charts, filters and a demand-alert generation feature.
 
 ## 5. Data Source
 
@@ -59,6 +60,7 @@ This will allow users to explore the historical data and understand changes in r
 The dataset contains historical daily and hourly rental information collected by the Capital Bikeshare system in Washington, D.C., during 2011 and 2012.
 
 It includes:
+
 - Date and hour of rental.
 - Season and weather conditions.
 - Holiday and working-day information.
@@ -67,50 +69,65 @@ It includes:
 
 **Dataset limitation:** The dataset contains aggregated rental counts. It does not provide individual customer records, individual trip histories, station locations or real-time bicycle availability. Therefore, the project focuses on historical demand analysis.
 
-## 6. Planned Database Tables
+## 6. Implemented Database Tables
 
-The following tables are proposed for organising the database:
+The relational database includes the following tables:
 
 | Table | Purpose |
 |---|---|
-| `DIM_DATE` | Stores date and calendar information. |
-| `DIM_HOUR` | Stores hour-of-day information. |
-| `DIM_WEATHER` | Stores weather categories. |
-| `FACT_HOURLY_RENTAL` | Stores hourly rental records and measurements. |
-| `STG_HOURLY_RENTAL` | Temporarily stores imported data before validation. |
-| `DEMAND_ALERT` | Stores historical demand indicators. |
-| `AUDIT_LOG` | Records selected database activities. |
+| `SEASON` | Stores season information. |
+| `DATE_DIM` | Stores date and calendar information. |
+| `HOUR_DIM` | Stores hour-of-day information. |
+| `WEATHER_SITUATION` | Stores weather categories and descriptions. |
+| `HOURLY_RENTAL` | Stores hourly rental records and related measurements. |
+| `DEMAND_ALERT` | Stores generated historical demand alerts. |
+| `HOLIDAYS` | Stores holiday information. |
+| `AUDIT_LOG` | Records selected database activities for auditing. |
 
-These are proposed tables. Their final structure and relationships will be established during database design.
+The database also includes analytical views:
 
-## 7. Planned PL/SQL Features
+- `VW_HOURLY_DEMAND`
+- `VW_DAILY_DEMAND`
+- `VW_SEASONAL_DEMAND`
 
-The project will use the following PL/SQL features:
+These database objects support structured storage, data integrity and historical demand analysis.
 
-- **Procedures:** To validate and load data, generate summaries and identify demand patterns.
-- **Functions:** To calculate rental indicators and classify demand levels.
-- **Cursors:** To retrieve and process rental information.
-- **Packages:** To organise related procedures and functions in `PKG_BIKE_ANALYTICS`.
-- **Triggers:** To record selected database changes.
-- **Exception Handling:** To manage invalid data, duplicate records and data consistency problems.
+## 7. Implemented PL/SQL Features
 
-The main business rules and data-processing logic will be implemented in PL/SQL.
+The project uses PL/SQL to implement database processing and business rules.
 
-## 8. Innovation
+The implemented features include:
 
-The proposed innovation is an **Oracle APEX interactive dashboard** connected to the Oracle database.
+- **Procedures:** Perform data processing, analytical operations and demand-alert generation.
+- **Functions:** Calculate and return analytical indicators.
+- **Cursors:** Retrieve and process rental information.
+- **Packages:** Organise related procedures and functions, including `PKG_BIKE_ANALYTICS` and `PKG_BIKE_CLOCK`.
+- **Triggers:** Enforce selected business rules and record database activities.
+- **Exception Handling:** Manage errors and maintain data consistency.
+- **Audit Logging:** Record selected database operations for accountability.
+- **Security:** Apply database access restrictions and test protection against SQL injection.
 
-The dashboard will provide:
+The main business rules and data-processing logic are implemented in PL/SQL, while the APEX application provides the user interface.
 
-- Summary indicators for total, casual and registered rentals.
+## 8. Innovation: Oracle APEX Interactive Dashboard
+
+The implemented innovation is an Oracle APEX interactive dashboard connected to the Oracle database.
+
+The dashboard provides:
+
+- KPI cards displaying total, casual and registered rentals.
 - Charts showing hourly and seasonal rental patterns.
-- Comparisons of rental demand under different weather conditions.
-- Filters for exploring historical rental records.
-- Configurable indicators for identifying historical high- and low-demand periods.
+- Customer rental distribution.
+- Filters for exploring historical rental records by date, hour, season, working day and weather.
+- A configurable demand threshold.
+- A Generate Alerts button that invokes the PL/SQL demand-alert procedure.
+- A demand-alert region for displaying generated alert information.
 
-The dashboard will allow users to interact with information stored in the database, while PL/SQL will handle the main business rules and processing.
+The dashboard allows users to explore historical rental information and generate demand alerts using configurable criteria.
 
-The demand indicators will be based on historical data rather than live bicycle availability.
+PL/SQL handles the underlying business rules and processing, while APEX provides the interactive interface.
+
+The demand indicators are based on historical data rather than live bicycle availability.
 
 ## 9. References
 
@@ -130,10 +147,10 @@ The demand indicators will be based on historical data rather than live bicycle 
 
 **GitHub Repository:** https://github.com/stephn-24/stephanie_20251SEN142_bikeshare
 
-
 ## Phase I – Business Process Modeling
 
 ### Selected Business Process
+
 **Historical Bike-Sharing Demand Analysis and Reporting Process**
 
 This process describes how historical bike-sharing data is uploaded, validated, stored, analysed and presented through an Oracle APEX dashboard.
@@ -141,23 +158,29 @@ This process describes how historical bike-sharing data is uploaded, validated, 
 **Purpose and Expected Outcome:** The process addresses the need to organise and analyse historical rental data to identify demand patterns. Its expected outcome is reliable historical demand information that supports operational decision-making.
 
 ### Actors and Responsibilities
-1. **Data Administrator:** Selects, uploads and corrects the dataset.
-2. **Oracle APEX Application:** Receives uploaded data, displays validation errors and presents dashboard results.
+
+1. **Data Administrator:** Manages the historical dataset and database loading process.
+2. **Oracle APEX Application:** Provides the interface for displaying dashboard results and interacting with analytical features.
 3. **Oracle Database and PL/SQL:** Stores and validates records, analyses rental information and generates demand indicators.
 4. **Operations Manager / Analyst:** Reviews results and uses them to support operational decisions.
 
 ### Data Operations
-- **CREATE:** Import records into staging tables, load valid records and generate demand indicators.
-- **RETRIEVE:** Validate records, analyse rental information and retrieve dashboard results.
-- **UPDATE:** Update validation status.
-- **DELETE:** Not applicable to the normal process described in this model.
+
+- **CREATE:** Load historical records and generate demand indicators.
+- **RETRIEVE:** Analyse rental information and retrieve dashboard results.
+- **UPDATE:** Perform permitted database updates and maintain relevant records.
+- **DELETE:** Perform permitted deletion operations while maintaining database integrity and audit requirements.
 
 ### Modeling Tool
+
 - **Tool:** draw.io (diagrams.net)
 - **Diagram type:** UML Activity Diagram with swimlanes.
 
 ### Published Diagram
+
 View Bike-Sharing Business Process Diagram
+
 ### Supporting Documents
+
 - [Business Process Diagram PDF](docs/business_process/business_process_diagram.pdf)
 - [Business Process Explanation PDF](docs/business_process/business_process_explanation.pdf)
